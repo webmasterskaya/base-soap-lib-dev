@@ -2,6 +2,7 @@
 
 namespace Webmasterskaya\Soap\Base\Dev\CodeGenerator\Assembler;
 
+use ArrayAccess;
 use Exception;
 use Laminas\Code\Generator;
 use Laminas\Code\Generator\DocBlock\Tag\ParamTag;
@@ -55,7 +56,8 @@ class ArrayTypePatchAssembler implements AssemblerInterface
             }
 
             if (!$this->options->useFluentSetterPatch()
-                && !$this->options->useImmutableSetterPatch()) {
+                && !$this->options->useImmutableSetterPatch()
+                && ($this->options->allowsDefaultSetter() || $class->hasImplementedInterface(ArrayAccess::class))) {
                 $setterAssembler = new SetterAssembler($this->options->getSetterOptions());
                 if ($setterAssembler->canAssemble($context)) {
                     $setterAssembler->assemble($context);
