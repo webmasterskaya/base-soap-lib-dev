@@ -9,7 +9,7 @@
 
 - `getterPatch` - Применять патч к геттерам (`false` по умолчанию);
 - `getterOptions` - Параметры, с которыми применяется `GetterAssembler` (`null` по умолчанию). Должен быть экземпляром `GetterAssemblerOptions`;
-- `setterPatch` - Применять патч к сеттерам (`false` по умолчанию);
+- `setterPatch` - Управляет автоматическим созданием обычного сеттера (см. ниже).
 - `setterOptions` - Параметры, с которыми применяется `SetterAssembler` (`null` по умолчанию). Должен быть экземпляром `SetterAssemblerOptions`;
 - `immutableSetterPatch` - Применять патч к immutable сеттерам (`false` по умолчанию);
 - `immutableSetterOptions` - Параметры, с которыми применяется `ImmutableSetterAssembler` (`null` по умолчанию). Должен быть экземпляром `ImmutableSetterAssemblerOptions`;
@@ -23,9 +23,22 @@
 > Обратите внимание!
 > Патч самостоятельно не применяет [`IteratorAssembler`](IteratorAssembler.md), [`CountableAssembler`](CountableAssembler.md) и [`ArrayAccessAssembler`](ArrayAccessAssembler.md)
 
-> **Notice**
-> Обратите внимание!
-> Если не используется ни один из сеттеров, то патч самостоятельно применит [`SetterAssembler`](SetterAssembler.md) и патч к нему.
+## Как отключить автоматическое создание сеттера
+
+Если не включены `fluentSetterPatch` и `immutableSetterPatch`, патч по умолчанию применяет [`SetterAssembler`](SetterAssembler.md).
+Для класса без `ArrayAccess` можно отключить автоматическое создание сеттера.
+
+```php
+$options = ArrayTypePatchAssemblerOptions::create()
+    ->withArrayAccessPatch(false)
+    ->withSetterPatch(false);
+
+$assembler = new ArrayTypePatchAssembler($options);
+```
+
+Вызов `withArrayAccessPatch(false)` сам по себе не отключает сеттер.
+Если включён `arrayAccessPatch` или класс реализует `ArrayAccess`, обычный сеттер по-прежнему создаётся.
+Выбранные fluent- и immutable-сеттеры сохраняют приоритет.
 
 ## Пример запуска генератора:
 ```php

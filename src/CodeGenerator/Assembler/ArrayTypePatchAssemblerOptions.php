@@ -28,7 +28,13 @@ class ArrayTypePatchAssemblerOptions
 
     private $setterOptions = null;
 
-    private $setterPatch = false;
+    // Only an explicit false opts out of the automatic setter.
+    private ?bool $setterPatch = null;
+
+    public function allowsDefaultSetter(): bool
+    {
+        return $this->setterPatch !== false || $this->useArrayAccessPatch();
+    }
 
     public static function create(): ArrayTypePatchAssemblerOptions
     {
@@ -90,7 +96,7 @@ class ArrayTypePatchAssemblerOptions
 
     public function useSetterPatch(): bool
     {
-        return $this->setterPatch;
+        return $this->setterPatch ?? false;
     }
 
     public function withArrayAccessPatch(bool $arrayAccessPatch = true): ArrayTypePatchAssemblerOptions
